@@ -84,6 +84,10 @@ make run-security
 
 ## 🔍 Inspection & Observability
 
+The system is instrumented for deep observability, allowing you to track traces, costs, and performance metrics.
+
+![Langfuse Dashboard](evidence/langfuse_dashboard.png)
+
 The system maintains a local index of all runs and specialists for auditability:
 
 *   **List Runs**: `stem-agent runs list`
