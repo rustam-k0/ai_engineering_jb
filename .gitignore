@@ -1,0 +1,42 @@
+# OS files
+.DS_Store
+._*
+Thumbs.db
+
+# Environments and sensitive data
+.env
+.venv/
+env/
+venv/
+*.local
+
+# Python - Caches and builds
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Project specific - Generated artifacts and temporary files
+**/runs/
+**/scratch/
+**/*.log
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Private / Internal notes
+letter.md
+TASK_SPEC.md
+mentor/

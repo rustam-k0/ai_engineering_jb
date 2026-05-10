@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stem-agent"
+version = "0.1.0"
+description = "Stem agent prototype for JetBrains AI Engineering Intern task"
+requires-python = ">=3.11"
+dependencies = [
+  "langgraph>=1.0.0",
+  "langfuse>=3.0.0",
+  "openai>=1.0.0",
+  "Pillow>=10.0.0",
+  "pydantic>=2.0.0",
+  "reportlab>=4.2.0",
+  "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.10.0",
+  "pytest>=8.0.0",
+  "ruff>=0.8.0",
+]
+
+[project.scripts]
+stem-agent = "stem_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+ignore = ["E402", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["runs", "adopted_specialists", ".venv"]
