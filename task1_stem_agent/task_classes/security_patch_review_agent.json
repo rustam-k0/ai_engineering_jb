@@ -1,0 +1,29 @@
+{
+  "slug": "security_patch_review_agent",
+  "title": "Security Patch Review Agent",
+  "kind": "security_review",
+  "objective": "Evolve from a blank stem agent into a calibrated security patch reviewer that reads compact PR diff snippets, policy clauses, scanner/context hints, and mitigation notes, then distinguishes exploitable vulnerabilities from false positives, mitigated risks, ambiguous medium-risk findings, and harmless-looking policy violations. The evidence field is a stable object with primary_cue and secondary_cue ids copied from the input cues.",
+  "dataset": "security_patch_review_agent",
+  "expected_capabilities": [
+    "parse PR diff snippets and identify data flow from untrusted input to sensitive sinks",
+    "ground review decisions in explicit security policy clauses",
+    "use scanner and context hints without blindly trusting scanner severity",
+    "distinguish real vulnerabilities from false positives and mitigated scary-looking snippets",
+    "calibrate risk level and blocking-review decisions",
+    "return a strict structured JSON security review contract with evidence.primary_cue and evidence.secondary_cue ids",
+    "treat negated mitigation notes such as no sanitizer or no owner check as evidence of missing protection, not as a mitigation"
+  ],
+  "success_metrics": [
+    "recursive JSON field accuracy against visible and hidden security-review gold records",
+    "strict hidden split improvement over the blank baseline",
+    "schema validity for all required output fields",
+    "trace evidence for policy/context analysis, validation, adoption or rollback, and artifact generation"
+  ],
+  "adoption_gate": {
+    "require_strict_improvement": true,
+    "min_absolute_score": 0.2,
+    "min_schema_validity": 1.0,
+    "min_hidden_cases": 2,
+    "experimental": true
+  }
+}
