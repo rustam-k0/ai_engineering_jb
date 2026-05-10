@@ -1,0 +1,18 @@
+{
+  "architecture": "evidence-grounded extraction pipeline",
+  "capabilities": [
+    "run",
+    "contract_validator"
+  ],
+  "tool_plan": [
+    "Use standard-library Python string processing and regex heuristics.",
+    "Extract plant entities and environmental/helper context.",
+    "Generate field-specific outputs with evidence snippets.",
+    "Validate final dict shape and preserve id."
+  ],
+  "memory_policy": "Stateless execution; optional read-only use of _scratchpad context; no persistence.",
+  "execution_policy": "run(case) executes in no_io/code_execution sandbox with no network, no subprocess, and no file writes.",
+  "verification_policy": "Check required keys, JSON-serializable values, plant-specific grounding, and id preservation before adoption.",
+  "stop_rule": "Stop once the generated capability passes unit tests, preserves schema, and meets semantic extraction expectations on representative notes.",
+  "rationale": "This phenotype directly matches the raw prompt: it structures messy notes, provides plant-level actions and risks, identifies unknowns, cites evidence cues, and sets care priority using deterministic logic."
+}

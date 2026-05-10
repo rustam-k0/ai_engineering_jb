@@ -1,0 +1,594 @@
+{
+  "specialization_id": "deep_research_brief_builder_0_46ecc0c4",
+  "task_slug": "deep_research_brief_builder",
+  "task_kind": "deep_research",
+  "name": "deep_research_brief_builder",
+  "description": "An evidence-weighted research brief organism that converts messy requests and mixed-quality notes into a strict executive-ready JSON brief.",
+  "entrypoint": "generated_specialist.py",
+  "genome_path": "genome.json",
+  "phenotype_path": "phenotype.json",
+  "generated_for": "Evolve from a blank stem agent into a deep-research brief builder that reads a messy research request, source notes, evidence cues, constraints, and source-quality signals, then synthesizes a structured executive-ready research brief with findings, source assessment, open questions, and next steps.",
+  "validation_status": "adopted",
+  "adopted": true,
+  "required_output_keys": [
+    "executive_summary",
+    "id",
+    "key_findings",
+    "open_questions",
+    "recommended_next_steps",
+    "research_question",
+    "source_quality_assessment"
+  ],
+  "output_contract": "Return one JSON-serializable dict with exactly the required top-level keys, preserving input id, synthesizing a precise research question, prioritized findings, source-quality assessment, open questions, next steps, and an executive summary grounded in the provided evidence.",
+  "attempt": 0,
+  "architecture_candidates": [
+    {
+      "name": "evidence-weighted synthesis pipeline",
+      "topology": "graph",
+      "research_basis": "Scout context emphasized structured outputs, schema validation, and constrained JSON reliability for production pipelines.",
+      "tradeoffs": "Best fit for deterministic schema-safe synthesis, but less adaptive than a tool-using deliberative system."
+    },
+    {
+      "name": "dual-lens source triage and brief composer",
+      "topology": "team",
+      "research_basis": "Task requires separating trusted internal evidence from weaker claims, suggesting a source-triage specialist plus synthesis specialist.",
+      "tradeoffs": "Improves traceability of evidence weighting, but adds orchestration complexity for a simple sandbox runtime."
+    },
+    {
+      "name": "contract-first brief generator with repair loop",
+      "topology": "wrapper",
+      "research_basis": "JSONSchemaBench and structured-output articles suggest validation-and-repair loops improve schema compliance.",
+      "tradeoffs": "Strong on exact shape compliance, but may over-optimize formatting unless paired with task-specific semantic heuristics."
+    }
+  ],
+  "hidden_validation": {
+    "passed": true,
+    "baseline_score": 0.05,
+    "candidate_score": 0.3688,
+    "baseline_metrics": {
+      "task_score": 0.05,
+      "schema_validity": 0.0,
+      "field_accuracy": 0.1,
+      "exact_record_accuracy": 0.0,
+      "field_correct": 8,
+      "field_total": 80,
+      "record_correct": 0,
+      "record_total": 8,
+      "missing_ids": [],
+      "top_level_field_accuracy": {
+        "executive_summary": 0.0,
+        "id": 1.0,
+        "key_findings": 0.0,
+        "open_questions": 0.0,
+        "recommended_next_steps": 0.0,
+        "research_question": 0.0,
+        "source_quality_assessment": 0.0
+      },
+      "field_mismatch_counts": {
+        "executive_summary": 8,
+        "id": 0,
+        "key_findings": 8,
+        "open_questions": 8,
+        "recommended_next_steps": 8,
+        "research_question": 8,
+        "source_quality_assessment": 8
+      },
+      "weakest_fields": [
+        {
+          "field": "executive_summary",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "key_findings",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "open_questions",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "recommended_next_steps",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "research_question",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        }
+      ],
+      "mismatch_examples": []
+    },
+    "candidate_metrics": {
+      "task_score": 0.3688,
+      "schema_validity": 1.0,
+      "field_accuracy": 0.7375,
+      "exact_record_accuracy": 0.0,
+      "field_correct": 59,
+      "field_total": 80,
+      "record_correct": 0,
+      "record_total": 8,
+      "missing_ids": [],
+      "top_level_field_accuracy": {
+        "executive_summary": 0.0,
+        "id": 1.0,
+        "key_findings": 0.0,
+        "open_questions": 1.0,
+        "recommended_next_steps": 1.0,
+        "research_question": 0.625,
+        "source_quality_assessment": 1.0
+      },
+      "field_mismatch_counts": {
+        "executive_summary": 8,
+        "id": 0,
+        "key_findings": 8,
+        "open_questions": 0,
+        "recommended_next_steps": 0,
+        "research_question": 3,
+        "source_quality_assessment": 0
+      },
+      "weakest_fields": [
+        {
+          "field": "executive_summary",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "key_findings",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "research_question",
+          "accuracy": 0.625,
+          "mismatches": 3,
+          "total": 8
+        }
+      ],
+      "mismatch_examples": []
+    },
+    "candidate_outputs": [
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track misrepresented rare edge cases are the main analytics risk and validate time to debug funnels and synthetic-real distribution drift are the clearest measurable outcomes before broad rollout.",
+        "id": "dr_hidden_001",
+        "key_findings": [
+          "Trusted internal evidence from privacy review provides the strongest support for evaluating a scoped pilot.",
+          "Misrepresented rare edge cases are the main analytics risk.",
+          "Time to debug funnels and synthetic-real distribution drift are the clearest measurable outcomes."
+        ],
+        "open_questions": [
+          "We do not know how well synthetic fixtures preserve rare onboarding paths."
+        ],
+        "recommended_next_steps": [
+          "Prototype synthetic fixtures for two onboarding funnels and compare drift against approved extracts."
+        ],
+        "research_question": "Should analytics leadership use synthetic test data for onboarding funnel analytics development?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Privacy review and analytics backlog are stronger than the startup case study."
+          ],
+          "limitations": [
+            "Startup case study lacks a validation method."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track losing incident context and owner accountability is the main adoption risk and validate duplicate-action reduction and completion rate are the clearest measurable outcomes before broad rollout.",
+        "id": "dr_hidden_002",
+        "key_findings": [
+          "Trusted internal evidence from retro archive sample provides the strongest support for evaluating a scoped pilot.",
+          "Losing incident context and owner accountability is the main adoption risk.",
+          "Duplicate-action reduction and completion rate are the clearest measurable outcomes."
+        ],
+        "open_questions": [
+          "We do not know whether clustered actions improve owner follow-through."
+        ],
+        "recommended_next_steps": [
+          "Run clustering on the last thirty retros and have SRE leads review merged action groups."
+        ],
+        "research_question": "Should sre leadership add LLM clustering of action items for incident retrospective follow-up?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Retro archive sample and SRE manager note are stronger than the tool blog."
+          ],
+          "limitations": [
+            "Tool blog does not report long-term completion rates."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track missing exact clause citations is the main trust risk and validate grounded answer rate with correct citation is the clearest measurable outcome for a pilot before broad rollout.",
+        "id": "dr_hidden_003",
+        "key_findings": [
+          "Trusted internal evidence from legal search logs provides the strongest support for evaluating a scoped pilot.",
+          "Missing exact clause citations is the main trust risk.",
+          "Grounded answer rate with correct citation is the clearest measurable outcome for a pilot."
+        ],
+        "open_questions": [
+          "We do not know precision on negotiated clause variants."
+        ],
+        "recommended_next_steps": [
+          "Pilot vector search on three clause families with mandatory citation review."
+        ],
+        "research_question": "Should legal operations leadership adopt vector search for contract clause retrieval?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Search logs and counsel comments are stronger than the benchmark article."
+          ],
+          "limitations": [
+            "Benchmark article may not transfer to our contract corpus."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track hallucinated impact statements from incomplete PR descriptions are the main risk and validate omission rate and editor correction rate are the clearest measurable outcomes before broad rollout.",
+        "id": "dr_hidden_004",
+        "key_findings": [
+          "Trusted internal evidence from changelog diff audit provides the strongest support for evaluating a scoped pilot.",
+          "Hallucinated impact statements from incomplete PR descriptions are the main risk.",
+          "Omission rate and editor correction rate are the clearest measurable outcomes."
+        ],
+        "open_questions": [
+          "We do not know how often drafts invent customer impact."
+        ],
+        "recommended_next_steps": [
+          "Run a one-cycle draft-only pilot with editor correction tracking."
+        ],
+        "research_question": "Should product leadership introduce an AI release-note drafter for monthly product changelog drafting?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Changelog audit and docs-team concerns are stronger than time-saving anecdotes."
+          ],
+          "limitations": [
+            "PM feedback is useful but not a measured productivity study."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track misstated business metric ownership is the main correctness risk and validate query retry reduction and explanation accuracy are the clearest measurable outcomes before broad rollout.",
+        "id": "dr_hidden_005",
+        "key_findings": [
+          "Internal evidence shows repeated question volume is the strongest positive signal for a scoped pilot.",
+          "Misstated business metric ownership is the main correctness risk.",
+          "Query retry reduction and explanation accuracy are the clearest measurable outcomes."
+        ],
+        "open_questions": [
+          "We do not know accuracy on sensitive finance metrics."
+        ],
+        "recommended_next_steps": [
+          "Pilot explanations for revenue-table joins with metric-owner review."
+        ],
+        "research_question": "Should bi platform leadership add LLM-generated SQL explanations for self-service analytics queries?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Query logs and model eval spreadsheet are stronger than interviews alone."
+          ],
+          "limitations": [
+            "Interviews are anecdotal and may overrepresent new analysts."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track template invalidation and experiment targeting are the main correctness risks and validate p95 template fetch latency and stale-template rate are the clearest measurable outcomes before broad rollout.",
+        "id": "dr_hidden_006",
+        "key_findings": [
+          "Trusted internal evidence from latency traces provides the strongest support for evaluating a scoped pilot.",
+          "Template invalidation and experiment targeting are the main correctness risks.",
+          "P95 template fetch latency and stale-template rate are the clearest measurable outcomes."
+        ],
+        "open_questions": [
+          "We do not know stale-template rate under active experiments."
+        ],
+        "recommended_next_steps": [
+          "Prototype caching for static templates with explicit invalidation telemetry."
+        ],
+        "research_question": "Should ai platform leadership use edge caching for prompt templates for multi-region AI application requests?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Latency traces and platform note are stronger than forum anecdotes."
+          ],
+          "limitations": [
+            "Forum thread omits invalidation failure data."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track answers without canonical documentation links are the main trust risk and validate grounded answer rate with correct citation is the clearest measurable outcome for a pilot before broad rollout.",
+        "id": "dr_hidden_007",
+        "key_findings": [
+          "Trusted internal evidence from docs search logs provides the strongest support for evaluating a scoped pilot.",
+          "Answers without canonical documentation links are the main trust risk.",
+          "Grounded answer rate with correct citation is the clearest measurable outcome for a pilot."
+        ],
+        "open_questions": [
+          "We do not know whether clarifying questions reduce support escalations."
+        ],
+        "recommended_next_steps": [
+          "Pilot conversational search on installation and auth troubleshooting pages with citation tracking."
+        ],
+        "research_question": "Should developer experience leadership add conversational search for developer documentation discovery?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Docs search logs are stronger than prototype preference feedback."
+          ],
+          "limitations": [
+            "Prototype feedback is small and not behaviorally measured."
+          ]
+        }
+      },
+      {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track noisy blocking without ownership metadata is the main adoption risk and validate prevented breaking changes and false block rate are the clearest measurable outcomes before broad rollout.",
+        "id": "dr_hidden_008",
+        "key_findings": [
+          "Trusted internal evidence from incident tickets provides the strongest support for evaluating a scoped pilot.",
+          "Noisy blocking without ownership metadata is the main adoption risk.",
+          "Prevented breaking changes and false block rate are the clearest measurable outcomes."
+        ],
+        "open_questions": [
+          "We do not know false block rate on historical schema changes."
+        ],
+        "recommended_next_steps": [
+          "Run checks in warn-only mode on three high-volume event streams."
+        ],
+        "research_question": "Should data engineering leadership adopt automated data-contract checks for event schema changes?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Incident tickets and data-engineering note are stronger than tool docs."
+          ],
+          "limitations": [
+            "Open-source examples are simpler than our event graph."
+          ]
+        }
+      }
+    ],
+    "reason": "hidden task_score improved from 0.0500 to 0.3688 and all adoption thresholds passed",
+    "rejection_reasons": [],
+    "weakest_fields": [
+      {
+        "field": "executive_summary",
+        "accuracy": 0.0,
+        "mismatches": 8,
+        "total": 8
+      },
+      {
+        "field": "key_findings",
+        "accuracy": 0.0,
+        "mismatches": 8,
+        "total": 8
+      },
+      {
+        "field": "research_question",
+        "accuracy": 0.625,
+        "mismatches": 3,
+        "total": 8
+      }
+    ],
+    "field_mismatch_counts": {
+      "executive_summary": 8,
+      "id": 0,
+      "key_findings": 8,
+      "open_questions": 0,
+      "recommended_next_steps": 0,
+      "research_question": 3,
+      "source_quality_assessment": 0
+    },
+    "visible_mismatch_examples": [],
+    "artifact_validation": {
+      "passed": true,
+      "failed_checks": [],
+      "output": {
+        "executive_summary": "Evidence supports a scoped pilot, but the brief should track outdated or stale answers are the main reliability risk and should be controlled with citation and freshness checks and validate resolution time is the clearest measurable outcome to validate during a pilot before broad rollout.",
+        "id": "dr_visible_001",
+        "key_findings": [
+          "Internal evidence shows repeated HR policy questions are the strongest positive signal for automation potential.",
+          "Outdated or stale answers are the main reliability risk and should be controlled with citation and freshness checks.",
+          "Resolution time is the clearest measurable outcome to validate during a pilot."
+        ],
+        "open_questions": [
+          "No pilot data yet compares groundedness against current macros."
+        ],
+        "recommended_next_steps": [
+          "Run a two-week shadow pilot on repeat knowledge-base tickets."
+        ],
+        "research_question": "Should support leadership pilot retrieval-augmented support answers for internal support knowledge-base questions?",
+        "source_quality_assessment": {
+          "trusted_sources": [
+            "Internal ticket export and infra review are stronger than the vendor deck."
+          ],
+          "limitations": [
+            "Vendor benchmark lacks disclosed methodology."
+          ]
+        }
+      },
+      "artifact_run_dir": "./runs/evidence_deep_research/20260510T110555839842Z/artifact_validation/candidate_01_id_0"
+    }
+  },
+  "role": {
+    "name": "evidence_weighted_exec_brief_organism",
+    "goal": "An evidence-weighted research brief organism that converts messy requests and mixed-quality notes into a strict executive-ready JSON brief."
+  },
+  "architecture": {
+    "name": "evidence-weighted synthesis pipeline",
+    "topology": "A stateless preparation-triage-synthesis-validation graph that normalizes the brief question, ranks evidence, composes field-specific outputs, and validates required keys before return."
+  },
+  "execution_graph": {
+    "nodes": [
+      {
+        "id": "prepare",
+        "action": "prepare_case"
+      },
+      {
+        "id": "triage_sources",
+        "action": "tool_call",
+        "capability": "run"
+      },
+      {
+        "id": "validate",
+        "action": "validate_contract",
+        "capability": "contract_validator"
+      },
+      {
+        "id": "return",
+        "action": "return"
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "triage_sources"
+      ],
+      [
+        "triage_sources",
+        "validate"
+      ],
+      [
+        "validate",
+        "return"
+      ]
+    ]
+  },
+  "tools": [
+    {
+      "name": "run",
+      "kind": "python",
+      "purpose": "Generate a structured research brief from messy request data and source-quality cues.",
+      "source": "synthesized",
+      "install": {
+        "method": "none"
+      },
+      "use": {
+        "entrypoint": "run"
+      },
+      "permissions": [
+        "code_execution"
+      ],
+      "inputs": {
+        "type": "object"
+      },
+      "outputs": {
+        "type": "object"
+      },
+      "validation": {
+        "method": "unit_tests_and_hidden_gate"
+      },
+      "rollback": {
+        "remove_artifacts": true
+      }
+    }
+  ],
+  "capability_packages": [
+    {
+      "name": "run",
+      "kind": "python",
+      "source": "synthesized",
+      "entrypoint": "generated_specialist.py:run",
+      "reason": "Minimum executable capability for sandbox trials and hidden evaluation."
+    },
+    {
+      "name": "contract_validator",
+      "kind": "validator",
+      "source": "runtime",
+      "reason": "Checks that the brief has exactly the required keys and expected nested structure."
+    }
+  ],
+  "genome_diff": {
+    "before": {
+      "architecture": "minimal_stem",
+      "capabilities": []
+    },
+    "mutations": [
+      {
+        "op": "add_capability",
+        "target": "run",
+        "why": "closes the task gap"
+      },
+      {
+        "op": "add_capability",
+        "target": "contract_validator",
+        "why": "enforces schema and key presence"
+      },
+      {
+        "op": "change_architecture",
+        "target": "evidence-weighted synthesis pipeline",
+        "why": "supports source ranking and field-specific synthesis"
+      }
+    ],
+    "after": {
+      "architecture": "evidence-weighted synthesis pipeline",
+      "capabilities": [
+        "run",
+        "contract_validator"
+      ]
+    }
+  },
+  "memory_policy": {
+    "scope": "scratchpad",
+    "retained_fields": [],
+    "persistence": "none",
+    "rationale": "The runtime remains effectively stateless and only reads case-local inputs, optional _scratchpad, and optional _scout_context without persistent retention."
+  },
+  "execution_policy": {
+    "permission_profile": [
+      "no_io",
+      "code_execution"
+    ],
+    "timeout_seconds": 4.0,
+    "sandbox": {
+      "subprocess": false,
+      "network": false,
+      "file_write": false
+    }
+  },
+  "evaluation_policy": {
+    "kind": "exact_json",
+    "required_output_keys": [
+      "executive_summary",
+      "id",
+      "key_findings",
+      "open_questions",
+      "recommended_next_steps",
+      "research_question",
+      "source_quality_assessment"
+    ],
+    "visible_eval": {},
+    "hidden_eval": {},
+    "synthetic_eval": {},
+    "rubric": [
+      "Preserve id when provided.",
+      "Return exactly the required top-level keys.",
+      "Normalize the messy request into a precise decision question.",
+      "Prioritize stronger internal or explicitly trusted evidence over weak vendor or marketing claims.",
+      "Separate trusted_sources from limitations in source_quality_assessment.",
+      "Produce concise synthesized findings rather than copying notes verbatim.",
+      "Surface unresolved decision-critical unknowns as open_questions.",
+      "Recommend concrete and testable next steps.",
+      "Keep all outputs JSON-serializable and schema-valid."
+    ]
+  },
+  "adoption_gate": {
+    "require_strict_improvement": true,
+    "min_absolute_score": 0.2,
+    "min_schema_validity": 1.0,
+    "min_hidden_cases": 2,
+    "require_exact_record_accuracy": false,
+    "experimental": true
+  },
+  "rollback_plan": {
+    "revert_manifest": true,
+    "revert_capabilities": true,
+    "revert_memory": true,
+    "revert_index": true,
+    "notes": "Leave the active organism unchanged and mark candidate artifacts rolled back."
+  },
+  "version": 1
+}

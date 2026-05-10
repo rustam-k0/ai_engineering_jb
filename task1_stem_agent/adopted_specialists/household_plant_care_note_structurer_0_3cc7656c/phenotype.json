@@ -1,0 +1,247 @@
+{
+  "organism_name": "evidence_routed_plant_note_structurer",
+  "architecture": {
+    "name": "evidence-grounded extraction pipeline",
+    "topology": "graph with normalization, entity inference, recommendation synthesis, and contract validation"
+  },
+  "capabilities": [
+    {
+      "name": "run",
+      "kind": "python",
+      "purpose": "Parse messy plant-care notes into a stable structured schema with grounded evidence cues and priority.",
+      "source": "synthesized",
+      "install": {
+        "method": "none"
+      },
+      "use": {
+        "entrypoint": "run"
+      },
+      "permissions": [
+        "code_execution"
+      ],
+      "inputs": {
+        "type": "object"
+      },
+      "outputs": {
+        "type": "object"
+      },
+      "validation": {
+        "method": "unit_tests_and_hidden_gate"
+      },
+      "rollback": {
+        "remove_artifacts": true
+      }
+    },
+    {
+      "name": "contract_validator",
+      "kind": "validator",
+      "purpose": "Check required keys, id preservation, and JSON-serializable structure.",
+      "source": "runtime",
+      "install": {
+        "method": "runtime"
+      },
+      "use": {
+        "entrypoint": "runtime_validator"
+      },
+      "permissions": [
+        "code_execution"
+      ],
+      "inputs": {
+        "type": "object"
+      },
+      "outputs": {
+        "type": "object"
+      },
+      "validation": {
+        "method": "required_keys_and_shape"
+      },
+      "rollback": {
+        "remove_artifacts": true
+      }
+    }
+  ],
+  "prompts": {},
+  "code": {
+    "entrypoint": "generated_specialist.py",
+    "function": "run"
+  },
+  "dependencies": [],
+  "memory_policy": {
+    "scope": "scratchpad",
+    "retained_fields": [],
+    "persistence": "none",
+    "rationale": "Stateless across runs; may read _scratchpad if present but does not persist memory."
+  },
+  "execution_graph": {
+    "nodes": [
+      {
+        "id": "prepare",
+        "action": "prepare_case"
+      },
+      {
+        "id": "normalize",
+        "action": "normalize_note_text",
+        "capability": "run"
+      },
+      {
+        "id": "extract_entities",
+        "action": "extract_plants_and_context",
+        "capability": "run"
+      },
+      {
+        "id": "synthesize",
+        "action": "derive_actions_risks_missing_info",
+        "capability": "run"
+      },
+      {
+        "id": "validate",
+        "action": "validate_contract",
+        "capability": "contract_validator"
+      },
+      {
+        "id": "return",
+        "action": "return"
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "normalize"
+      ],
+      [
+        "normalize",
+        "extract_entities"
+      ],
+      [
+        "extract_entities",
+        "synthesize"
+      ],
+      [
+        "synthesize",
+        "validate"
+      ],
+      [
+        "validate",
+        "return"
+      ]
+    ]
+  },
+  "execution_policy": {
+    "permission_profile": [
+      "no_io",
+      "code_execution"
+    ],
+    "timeout_seconds": 4.0,
+    "sandbox": {
+      "subprocess": false,
+      "network": false,
+      "file_write": false
+    }
+  },
+  "evaluation_policy": {
+    "kind": "fuzzy_semantic",
+    "required_output_keys": [
+      "care_priority",
+      "evidence_cues",
+      "missing_information",
+      "plant_actions",
+      "plant_risks"
+    ],
+    "visible_eval": {},
+    "hidden_eval": {},
+    "synthetic_eval": {
+      "created_by": "minimal_core",
+      "reason": "No gold split was supplied; the organism must create a visible rubric before adoption."
+    },
+    "rubric": [
+      "Return all required keys in every case.",
+      "Preserve case id when present.",
+      "Separate outputs by plant or relevant subject.",
+      "Ground actions and risks in note evidence rather than inventing facts.",
+      "List unknowns under missing_information.",
+      "Assign defensible priority from observed urgency and available helpers."
+    ]
+  },
+  "adoption_gate": {
+    "require_strict_improvement": true,
+    "min_absolute_score": 0.55,
+    "min_schema_validity": 1.0,
+    "min_hidden_cases": 2,
+    "require_exact_record_accuracy": false,
+    "experimental": true
+  },
+  "rollback_plan": {
+    "revert_manifest": true,
+    "revert_capabilities": true,
+    "revert_memory": true,
+    "revert_index": true,
+    "notes": "Leave the active organism unchanged and mark candidate artifacts rolled back."
+  },
+  "reflection_policy": {
+    "may_change": [
+      "architecture",
+      "capabilities",
+      "dependencies",
+      "evaluator",
+      "memory",
+      "permission_profile",
+      "entire_design"
+    ]
+  },
+  "rationale": "The task is a compact but semantically sensitive extraction problem. A staged, evidence-grounded pipeline is sufficient without external tools, while contract validation protects schema correctness and id preservation.",
+  "alternatives_considered": [
+    {
+      "name": "evidence-grounded extraction pipeline",
+      "topology": "graph",
+      "research_basis": "Scout results emphasizing schema-constrained structured extraction and validation-first JSON generation influenced a staged extraction-plus-validation design.",
+      "tradeoffs": "Highly reliable for fixed output keys and traceable evidence, but uses heuristics rather than deep botanical diagnosis."
+    },
+    {
+      "name": "plant-entity analyst team",
+      "topology": "team",
+      "research_basis": "Structured output discussions and validator-backed modeling suggest decomposing by entity can improve consistency for multi-subject notes.",
+      "tradeoffs": "Good separation by plant, but heavier than necessary for a single run capability and may overcomplicate simple notes."
+    },
+    {
+      "name": "note normalizer with contract gate",
+      "topology": "wrapper",
+      "research_basis": "Schema-first extraction patterns from scout context support a compact normalizer wrapped by strict contract validation.",
+      "tradeoffs": "Minimal and fast, but less adaptable if future tasks require richer reasoning or external retrieval."
+    }
+  ],
+  "research_influence": [
+    "Schema-constrained extraction guidance favored a fixed output contract with explicit validators.",
+    "Structured extraction examples suggested evidence-grounded fields instead of freeform summaries.",
+    "Evaluation references reinforced adding a contract validation stage and avoiding unsupported inferences."
+  ],
+  "genome_diff": {
+    "before": {
+      "architecture": "minimal_stem",
+      "capabilities": []
+    },
+    "mutations": [
+      {
+        "op": "add_capability",
+        "target": "run",
+        "why": "closes the task gap"
+      },
+      {
+        "op": "add_capability",
+        "target": "contract_validator",
+        "why": "adds output contract verification"
+      },
+      {
+        "op": "adopt_architecture",
+        "target": "evidence-grounded extraction pipeline",
+        "why": "best fit for multi-entity note structuring"
+      }
+    ],
+    "after": {
+      "architecture": "evidence-grounded extraction pipeline",
+      "capabilities": [
+        "run",
+        "contract_validator"
+      ]
+    }
+  }
+}

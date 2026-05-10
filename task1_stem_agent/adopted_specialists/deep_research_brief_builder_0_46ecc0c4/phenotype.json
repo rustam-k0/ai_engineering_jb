@@ -1,0 +1,205 @@
+{
+  "organism_name": "evidence_weighted_exec_brief_organism",
+  "architecture": {
+    "name": "evidence-weighted synthesis pipeline",
+    "topology": "A stateless preparation-triage-synthesis-validation graph that normalizes the brief question, ranks evidence, composes field-specific outputs, and validates required keys before return."
+  },
+  "capabilities": [
+    {
+      "name": "run",
+      "kind": "python",
+      "purpose": "Generate a structured research brief from messy request data and source-quality cues.",
+      "source": "synthesized",
+      "install": {
+        "method": "none"
+      },
+      "use": {
+        "entrypoint": "run"
+      },
+      "permissions": [
+        "code_execution"
+      ],
+      "inputs": {
+        "type": "object"
+      },
+      "outputs": {
+        "type": "object"
+      },
+      "validation": {
+        "method": "unit_tests_and_hidden_gate"
+      },
+      "rollback": {
+        "remove_artifacts": true
+      }
+    }
+  ],
+  "prompts": {},
+  "code": {
+    "entrypoint": "generated_specialist.py",
+    "function": "run"
+  },
+  "dependencies": [],
+  "memory_policy": {
+    "scope": "scratchpad",
+    "retained_fields": [],
+    "persistence": "none",
+    "rationale": "The runtime remains effectively stateless and only reads case-local inputs, optional _scratchpad, and optional _scout_context without persistent retention."
+  },
+  "execution_graph": {
+    "nodes": [
+      {
+        "id": "prepare",
+        "action": "prepare_case"
+      },
+      {
+        "id": "triage_sources",
+        "action": "tool_call",
+        "capability": "run"
+      },
+      {
+        "id": "validate",
+        "action": "validate_contract",
+        "capability": "contract_validator"
+      },
+      {
+        "id": "return",
+        "action": "return"
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "triage_sources"
+      ],
+      [
+        "triage_sources",
+        "validate"
+      ],
+      [
+        "validate",
+        "return"
+      ]
+    ]
+  },
+  "execution_policy": {
+    "permission_profile": [
+      "no_io",
+      "code_execution"
+    ],
+    "timeout_seconds": 4.0,
+    "sandbox": {
+      "subprocess": false,
+      "network": false,
+      "file_write": false
+    }
+  },
+  "evaluation_policy": {
+    "kind": "exact_json",
+    "required_output_keys": [
+      "executive_summary",
+      "id",
+      "key_findings",
+      "open_questions",
+      "recommended_next_steps",
+      "research_question",
+      "source_quality_assessment"
+    ],
+    "visible_eval": {},
+    "hidden_eval": {},
+    "synthetic_eval": {},
+    "rubric": [
+      "Preserve id when provided.",
+      "Return exactly the required top-level keys.",
+      "Normalize the messy request into a precise decision question.",
+      "Prioritize stronger internal or explicitly trusted evidence over weak vendor or marketing claims.",
+      "Separate trusted_sources from limitations in source_quality_assessment.",
+      "Produce concise synthesized findings rather than copying notes verbatim.",
+      "Surface unresolved decision-critical unknowns as open_questions.",
+      "Recommend concrete and testable next steps.",
+      "Keep all outputs JSON-serializable and schema-valid."
+    ]
+  },
+  "adoption_gate": {
+    "require_strict_improvement": true,
+    "min_absolute_score": 0.2,
+    "min_schema_validity": 1.0,
+    "min_hidden_cases": 2,
+    "require_exact_record_accuracy": false,
+    "experimental": true
+  },
+  "rollback_plan": {
+    "revert_manifest": true,
+    "revert_capabilities": true,
+    "revert_memory": true,
+    "revert_index": true,
+    "notes": "Leave the active organism unchanged and mark candidate artifacts rolled back."
+  },
+  "reflection_policy": {
+    "may_change": [
+      "architecture",
+      "capabilities",
+      "dependencies",
+      "evaluator",
+      "memory",
+      "permission_profile",
+      "entire_design"
+    ]
+  },
+  "rationale": "This phenotype fits the task because the evaluator rewards exact structured outputs and semantic field accuracy, while the environment provides noisy but sufficient evidence cues that can be deterministically normalized, ranked, and synthesized without network access.",
+  "alternatives_considered": [
+    {
+      "name": "evidence-weighted synthesis pipeline",
+      "topology": "graph",
+      "research_basis": "Scout context emphasized structured outputs, schema validation, and constrained JSON reliability for production pipelines.",
+      "tradeoffs": "Best fit for deterministic schema-safe synthesis, but less adaptive than a tool-using deliberative system."
+    },
+    {
+      "name": "dual-lens source triage and brief composer",
+      "topology": "team",
+      "research_basis": "Task requires separating trusted internal evidence from weaker claims, suggesting a source-triage specialist plus synthesis specialist.",
+      "tradeoffs": "Improves traceability of evidence weighting, but adds orchestration complexity for a simple sandbox runtime."
+    },
+    {
+      "name": "contract-first brief generator with repair loop",
+      "topology": "wrapper",
+      "research_basis": "JSONSchemaBench and structured-output articles suggest validation-and-repair loops improve schema compliance.",
+      "tradeoffs": "Strong on exact shape compliance, but may over-optimize formatting unless paired with task-specific semantic heuristics."
+    }
+  ],
+  "research_influence": [
+    "Structured output guidance from scout context pushed a contract-first exact-key design.",
+    "JSON schema benchmarking context favored deterministic field-level assembly over free-form generation.",
+    "Pydantic/jsonschema discussion reinforced explicit validation gates even when implemented with standard-library checks.",
+    "Task-specific synthesis priorities required source-quality weighting and anti-verbatim heuristics rather than generic summarization."
+  ],
+  "genome_diff": {
+    "before": {
+      "architecture": "minimal_stem",
+      "capabilities": []
+    },
+    "mutations": [
+      {
+        "op": "add_capability",
+        "target": "run",
+        "why": "closes the task gap"
+      },
+      {
+        "op": "add_capability",
+        "target": "contract_validator",
+        "why": "enforces schema and key presence"
+      },
+      {
+        "op": "change_architecture",
+        "target": "evidence-weighted synthesis pipeline",
+        "why": "supports source ranking and field-specific synthesis"
+      }
+    ],
+    "after": {
+      "architecture": "evidence-weighted synthesis pipeline",
+      "capabilities": [
+        "run",
+        "contract_validator"
+      ]
+    }
+  }
+}

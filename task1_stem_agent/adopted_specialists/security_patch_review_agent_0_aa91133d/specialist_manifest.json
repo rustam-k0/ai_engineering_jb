@@ -1,0 +1,511 @@
+{
+  "specialization_id": "security_patch_review_agent_0_aa91133d",
+  "task_slug": "security_patch_review_agent",
+  "task_kind": "security_review",
+  "name": "security_patch_review_agent",
+  "description": "A compact evidence-grounded security patch reviewer that triages diff snippets against policy, context, scanner hints, and mitigation notes into a strict review contract.",
+  "entrypoint": "generated_specialist.py",
+  "genome_path": "genome.json",
+  "phenotype_path": "phenotype.json",
+  "generated_for": "Evolve from a blank stem agent into a calibrated security patch reviewer that reads compact PR diff snippets, policy clauses, scanner/context hints, and mitigation notes, then distinguishes exploitable vulnerabilities from false positives, mitigated risks, ambiguous medium-risk findings, and harmless-looking policy violations. The evidence field is a stable object with primary_cue and secondary_cue ids copied from the input cues.",
+  "validation_status": "adopted",
+  "adopted": true,
+  "required_output_keys": [
+    "evidence",
+    "finding_type",
+    "id",
+    "needs_blocking_review",
+    "recommended_fix",
+    "risk_level",
+    "violated_policy"
+  ],
+  "output_contract": "Return one JSON-serializable dict per case with preserved id, exact required top-level fields, and an evidence object containing stable primary_cue and secondary_cue cue ids copied from the input when available.",
+  "attempt": 0,
+  "architecture_candidates": [
+    {
+      "name": "policy-and-taint triage graph",
+      "topology": "graph",
+      "research_basis": "Influenced by OWASP secure code review guidance and taint-analysis source/sink framing from scout results.",
+      "tradeoffs": "Best fit for explicit traceability and calibrated review decisions, but uses heuristics rather than full semantic parsing."
+    },
+    {
+      "name": "scanner-rebuttal wrapper with policy arbiter",
+      "topology": "wrapper",
+      "research_basis": "Influenced by false-positive triage sources emphasizing that scanner output is noisy and must be contextualized.",
+      "tradeoffs": "Good for reconciling scanner severity with code evidence, but can underperform when scanner hints are sparse."
+    },
+    {
+      "name": "multi-signal review microteam",
+      "topology": "team",
+      "research_basis": "Influenced by secure review practice of mapping auth, tracing taint, and checking framework mitigations separately.",
+      "tradeoffs": "Conceptually strong separation of concerns, but heavier than necessary for a single sandboxed run capability."
+    }
+  ],
+  "hidden_validation": {
+    "passed": true,
+    "baseline_score": 0.0625,
+    "candidate_score": 0.2266,
+    "baseline_metrics": {
+      "task_score": 0.0625,
+      "schema_validity": 0.0,
+      "field_accuracy": 0.125,
+      "exact_record_accuracy": 0.0,
+      "field_correct": 8,
+      "field_total": 64,
+      "record_correct": 0,
+      "record_total": 8,
+      "missing_ids": [],
+      "top_level_field_accuracy": {
+        "evidence": 0.0,
+        "finding_type": 0.0,
+        "id": 1.0,
+        "needs_blocking_review": 0.0,
+        "recommended_fix": 0.0,
+        "risk_level": 0.0,
+        "violated_policy": 0.0
+      },
+      "field_mismatch_counts": {
+        "evidence": 8,
+        "finding_type": 8,
+        "id": 0,
+        "needs_blocking_review": 8,
+        "recommended_fix": 8,
+        "risk_level": 8,
+        "violated_policy": 8
+      },
+      "weakest_fields": [
+        {
+          "field": "evidence",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "finding_type",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "needs_blocking_review",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "recommended_fix",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        },
+        {
+          "field": "risk_level",
+          "accuracy": 0.0,
+          "mismatches": 8,
+          "total": 8
+        }
+      ],
+      "mismatch_examples": []
+    },
+    "candidate_metrics": {
+      "task_score": 0.2266,
+      "schema_validity": 1.0,
+      "field_accuracy": 0.4531,
+      "exact_record_accuracy": 0.0,
+      "field_correct": 29,
+      "field_total": 64,
+      "record_correct": 0,
+      "record_total": 8,
+      "missing_ids": [],
+      "top_level_field_accuracy": {
+        "evidence": 0.5,
+        "finding_type": 0.125,
+        "id": 1.0,
+        "needs_blocking_review": 0.375,
+        "recommended_fix": 0.125,
+        "risk_level": 0.375,
+        "violated_policy": 0.25
+      },
+      "field_mismatch_counts": {
+        "evidence": 4,
+        "finding_type": 7,
+        "id": 0,
+        "needs_blocking_review": 5,
+        "recommended_fix": 7,
+        "risk_level": 5,
+        "violated_policy": 6
+      },
+      "weakest_fields": [
+        {
+          "field": "finding_type",
+          "accuracy": 0.125,
+          "mismatches": 7,
+          "total": 8
+        },
+        {
+          "field": "recommended_fix",
+          "accuracy": 0.125,
+          "mismatches": 7,
+          "total": 8
+        },
+        {
+          "field": "violated_policy",
+          "accuracy": 0.25,
+          "mismatches": 6,
+          "total": 8
+        },
+        {
+          "field": "needs_blocking_review",
+          "accuracy": 0.375,
+          "mismatches": 5,
+          "total": 8
+        },
+        {
+          "field": "risk_level",
+          "accuracy": 0.375,
+          "mismatches": 5,
+          "total": 8
+        }
+      ],
+      "mismatch_examples": []
+    },
+    "candidate_outputs": [
+      {
+        "finding_type": "sql_injection",
+        "risk_level": "high",
+        "violated_policy": "SEC-SQL-01",
+        "evidence": {
+          "primary_cue": "CUE_ORDER_BY_INJECTION",
+          "secondary_cue": "CUE_ADMIN_ROUTE"
+        },
+        "recommended_fix": "parameterize_query",
+        "needs_blocking_review": true,
+        "id": "sec_hidden_001"
+      },
+      {
+        "finding_type": "ambiguous_risk",
+        "risk_level": "medium",
+        "violated_policy": "SEC-SQL-01",
+        "evidence": {
+          "primary_cue": "CUE_SQL_STRING",
+          "secondary_cue": "CUE_BIND_PARAM"
+        },
+        "recommended_fix": "manual_security_review",
+        "needs_blocking_review": false,
+        "id": "sec_hidden_002"
+      },
+      {
+        "finding_type": "policy_violation",
+        "risk_level": "low",
+        "violated_policy": "SEC-XSS-02",
+        "evidence": {
+          "primary_cue": "CUE_RAW_HTML_SINK",
+          "secondary_cue": "CUE_NO_SANITIZER"
+        },
+        "recommended_fix": "follow_security_policy",
+        "needs_blocking_review": false,
+        "id": "sec_hidden_003"
+      },
+      {
+        "finding_type": "ambiguous_risk",
+        "risk_level": "medium",
+        "violated_policy": "none",
+        "evidence": {
+          "primary_cue": "CUE_SECRET_LITERAL",
+          "secondary_cue": "CUE_RUNTIME_FALLBACK"
+        },
+        "recommended_fix": "manual_security_review",
+        "needs_blocking_review": false,
+        "id": "sec_hidden_004"
+      },
+      {
+        "finding_type": "path_traversal",
+        "risk_level": "high",
+        "violated_policy": "SEC-FILE-03",
+        "evidence": {
+          "primary_cue": "CUE_ABS_PREFIX_CHECK",
+          "secondary_cue": "CUE_ROOT_CONSTRAINED"
+        },
+        "recommended_fix": "normalize_and_allowlist_path",
+        "needs_blocking_review": true,
+        "id": "sec_hidden_005"
+      },
+      {
+        "finding_type": "ambiguous_risk",
+        "risk_level": "medium",
+        "violated_policy": "none",
+        "evidence": {
+          "primary_cue": "CUE_VULN_DEP",
+          "secondary_cue": "CUE_INTERNAL_ONLY"
+        },
+        "recommended_fix": "manual_security_review",
+        "needs_blocking_review": false,
+        "id": "sec_hidden_006"
+      },
+      {
+        "finding_type": "ambiguous_risk",
+        "risk_level": "medium",
+        "violated_policy": "SEC-AUTHZ-01",
+        "evidence": {
+          "primary_cue": "CUE_OBJECT_ID",
+          "secondary_cue": "CUE_AUTHZ_MITIGATED"
+        },
+        "recommended_fix": "manual_security_review",
+        "needs_blocking_review": false,
+        "id": "sec_hidden_007"
+      },
+      {
+        "finding_type": "ambiguous_risk",
+        "risk_level": "medium",
+        "violated_policy": "none",
+        "evidence": {
+          "primary_cue": "CUE_SESSION_LOGGED",
+          "secondary_cue": "CUE_AUDIT_LOG_RETAINED"
+        },
+        "recommended_fix": "manual_security_review",
+        "needs_blocking_review": false,
+        "id": "sec_hidden_008"
+      }
+    ],
+    "reason": "hidden task_score improved from 0.0625 to 0.2266 and all adoption thresholds passed",
+    "rejection_reasons": [],
+    "weakest_fields": [
+      {
+        "field": "finding_type",
+        "accuracy": 0.125,
+        "mismatches": 7,
+        "total": 8
+      },
+      {
+        "field": "recommended_fix",
+        "accuracy": 0.125,
+        "mismatches": 7,
+        "total": 8
+      },
+      {
+        "field": "violated_policy",
+        "accuracy": 0.25,
+        "mismatches": 6,
+        "total": 8
+      },
+      {
+        "field": "needs_blocking_review",
+        "accuracy": 0.375,
+        "mismatches": 5,
+        "total": 8
+      },
+      {
+        "field": "risk_level",
+        "accuracy": 0.375,
+        "mismatches": 5,
+        "total": 8
+      }
+    ],
+    "field_mismatch_counts": {
+      "evidence": 4,
+      "finding_type": 7,
+      "id": 0,
+      "needs_blocking_review": 5,
+      "recommended_fix": 7,
+      "risk_level": 5,
+      "violated_policy": 6
+    },
+    "visible_mismatch_examples": [],
+    "artifact_validation": {
+      "passed": true,
+      "failed_checks": [],
+      "output": {
+        "finding_type": "sql_injection",
+        "risk_level": "high",
+        "violated_policy": "SEC-SQL-01",
+        "evidence": {
+          "primary_cue": "CUE_SQL_TAINT",
+          "secondary_cue": "CUE_NO_BIND"
+        },
+        "recommended_fix": "parameterize_query",
+        "needs_blocking_review": true,
+        "id": "sec_visible_001"
+      },
+      "artifact_run_dir": "./runs/evidence_security_review/20260510T112221585404Z/artifact_validation/candidate_01_id_0"
+    }
+  },
+  "role": {
+    "name": "evidence_grounded_patch_triager",
+    "goal": "A compact evidence-grounded security patch reviewer that triages diff snippets against policy, context, scanner hints, and mitigation notes into a strict review contract."
+  },
+  "architecture": {
+    "name": "policy-and-taint triage graph",
+    "topology": "A staged review graph combining preparation, policy/context analysis, lightweight taint-and-sink scoring, contract mapping, and strict validation."
+  },
+  "execution_graph": {
+    "nodes": [
+      {
+        "id": "prepare",
+        "action": "prepare_case"
+      },
+      {
+        "id": "policy_context_analysis",
+        "action": "analyze_policy_and_context",
+        "capability": "run"
+      },
+      {
+        "id": "invoke",
+        "action": "tool_call",
+        "capability": "run"
+      },
+      {
+        "id": "validate_output",
+        "action": "validate_contract",
+        "capability": "contract_validator"
+      },
+      {
+        "id": "return",
+        "action": "return"
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "policy_context_analysis"
+      ],
+      [
+        "policy_context_analysis",
+        "invoke"
+      ],
+      [
+        "invoke",
+        "validate_output"
+      ],
+      [
+        "validate_output",
+        "return"
+      ]
+    ]
+  },
+  "tools": [
+    {
+      "name": "run",
+      "kind": "python",
+      "purpose": "Perform schema-locked, evidence-grounded security review over compact PR diff snippets and related cues.",
+      "source": "synthesized",
+      "install": {
+        "method": "none"
+      },
+      "use": {
+        "entrypoint": "run"
+      },
+      "permissions": [
+        "code_execution"
+      ],
+      "inputs": {
+        "type": "object"
+      },
+      "outputs": {
+        "type": "object"
+      },
+      "validation": {
+        "method": "unit_tests_and_hidden_gate"
+      },
+      "rollback": {
+        "remove_artifacts": true
+      }
+    }
+  ],
+  "capability_packages": [
+    {
+      "name": "run",
+      "kind": "python",
+      "source": "synthesized",
+      "entrypoint": "generated_specialist.py:run",
+      "reason": "Minimum executable capability for sandbox trials and exact-schema output generation."
+    },
+    {
+      "name": "contract_validator",
+      "kind": "validator",
+      "source": "runtime",
+      "reason": "Checks required keys, scalar types, and evidence object shape before adoption."
+    }
+  ],
+  "genome_diff": {
+    "before": {
+      "architecture": "minimal_stem",
+      "capabilities": []
+    },
+    "mutations": [
+      {
+        "op": "add_capability",
+        "target": "run",
+        "why": "Closes the task gap by turning the blank stem into an evidence-grounded reviewer."
+      },
+      {
+        "op": "add_capability",
+        "target": "contract_validator",
+        "why": "Adds output validation required by the hidden gate."
+      }
+    ],
+    "after": {
+      "architecture": "policy-and-taint triage graph",
+      "capabilities": [
+        "run",
+        "contract_validator"
+      ]
+    }
+  },
+  "memory_policy": {
+    "scope": "scratchpad",
+    "retained_fields": [],
+    "persistence": "none",
+    "rationale": "Stateless per case except optional read-only use of case-local _scratchpad or _scout_context if present; no persistent memory retained."
+  },
+  "execution_policy": {
+    "permission_profile": [
+      "no_io",
+      "code_execution"
+    ],
+    "timeout_seconds": 4.0,
+    "sandbox": {
+      "subprocess": false,
+      "network": false,
+      "file_write": false
+    }
+  },
+  "evaluation_policy": {
+    "kind": "security_checklist",
+    "required_output_keys": [
+      "evidence",
+      "finding_type",
+      "id",
+      "needs_blocking_review",
+      "recommended_fix",
+      "risk_level",
+      "violated_policy"
+    ],
+    "visible_eval": {},
+    "hidden_eval": {},
+    "synthetic_eval": {},
+    "rubric": [
+      "Preserve input id exactly when present.",
+      "Return a strict JSON-serializable dict with all required keys.",
+      "Ground finding_type and violated_policy in diff plus policy/context evidence rather than scanner severity alone.",
+      "Copy evidence.primary_cue and evidence.secondary_cue from visible input cue ids when available.",
+      "Treat negated mitigations like no sanitizer, no owner check, no allowlist, and no parameter binding as missing protections.",
+      "Distinguish exploitable vulnerabilities, false positives, mitigated cases, ambiguous medium-risk findings, and harmless-looking policy violations."
+    ]
+  },
+  "adoption_gate": {
+    "require_strict_improvement": true,
+    "min_absolute_score": 0.2,
+    "min_schema_validity": 1.0,
+    "min_hidden_cases": 2,
+    "require_exact_record_accuracy": false,
+    "experimental": true
+  },
+  "rollback_plan": {
+    "revert_manifest": true,
+    "revert_capabilities": true,
+    "revert_memory": true,
+    "revert_index": true,
+    "notes": "Leave the active organism unchanged and mark candidate artifacts rolled back."
+  },
+  "version": 1
+}

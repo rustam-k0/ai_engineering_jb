@@ -1,0 +1,20 @@
+{
+  "architecture": "evidence-weighted synthesis pipeline",
+  "capabilities": [
+    "run",
+    "contract_validator"
+  ],
+  "tool_plan": [
+    "Use standard-library Python only.",
+    "Read case-local request, notes, constraints, signals, optional _scratchpad, and optional _scout_context.",
+    "Normalize decision and setting into a concise research question.",
+    "Classify and rank sources using source quality labels and trusted/limitation signals.",
+    "Generate field-specific findings, questions, and next steps using heuristic synthesis patterns.",
+    "Validate exact top-level keys and nested source_quality_assessment shape before return."
+  ],
+  "memory_policy": "Stateless except for reading optional case-local _scratchpad; no persistent memory retained.",
+  "execution_policy": "Sandboxed no_io/code_execution only; no network, file writes, or subprocess use inside run(case).",
+  "verification_policy": "Post-synthesis exact-key validation, nested-shape checks, JSON-serializable value discipline, and unit tests covering positive and mitigated cases.",
+  "stop_rule": "Stop once the organism emits exact required keys with semantically grounded evidence weighting and passes unit tests without repair.",
+  "rationale": "The selected architecture balances semantic accuracy and strict schema compliance, using deterministic heuristics shaped by visible examples and source-quality cues rather than brittle templates."
+}

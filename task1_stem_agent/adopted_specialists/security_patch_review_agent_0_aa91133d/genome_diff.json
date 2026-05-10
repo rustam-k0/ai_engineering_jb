@@ -1,0 +1,25 @@
+{
+  "before": {
+    "architecture": "minimal_stem",
+    "capabilities": []
+  },
+  "mutations": [
+    {
+      "op": "add_capability",
+      "target": "run",
+      "why": "Closes the task gap by turning the blank stem into an evidence-grounded reviewer."
+    },
+    {
+      "op": "add_capability",
+      "target": "contract_validator",
+      "why": "Adds output validation required by the hidden gate."
+    }
+  ],
+  "after": {
+    "architecture": "policy-and-taint triage graph",
+    "capabilities": [
+      "run",
+      "contract_validator"
+    ]
+  }
+}

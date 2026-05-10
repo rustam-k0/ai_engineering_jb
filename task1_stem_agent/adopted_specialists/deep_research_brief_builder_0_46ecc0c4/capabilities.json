@@ -1,0 +1,15 @@
+[
+  {
+    "name": "run",
+    "kind": "python",
+    "source": "synthesized",
+    "entrypoint": "generated_specialist.py:run",
+    "reason": "Minimum executable capability for sandbox trials and hidden evaluation."
+  },
+  {
+    "name": "contract_validator",
+    "kind": "validator",
+    "source": "runtime",
+    "reason": "Checks that the brief has exactly the required keys and expected nested structure."
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "before": {
+    "architecture": "minimal_stem",
+    "capabilities": []
+  },
+  "mutations": [
+    {
+      "op": "add_capability",
+      "target": "run",
+      "why": "closes the task gap"
+    },
+    {
+      "op": "add_capability",
+      "target": "contract_validator",
+      "why": "adds output contract verification"
+    },
+    {
+      "op": "adopt_architecture",
+      "target": "evidence-grounded extraction pipeline",
+      "why": "best fit for multi-entity note structuring"
+    }
+  ],
+  "after": {
+    "architecture": "evidence-grounded extraction pipeline",
+    "capabilities": [
+      "run",
+      "contract_validator"
+    ]
+  }
+}

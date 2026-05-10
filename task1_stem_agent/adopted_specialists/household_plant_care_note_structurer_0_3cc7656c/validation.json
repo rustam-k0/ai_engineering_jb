@@ -1,0 +1,257 @@
+{
+  "passed": true,
+  "baseline_score": 0.0,
+  "candidate_score": 0.0,
+  "baseline_metrics": {
+    "task_score": 0.0,
+    "schema_validity": 0.0,
+    "field_accuracy": 0.0,
+    "exact_record_accuracy": 0.0,
+    "field_correct": 0,
+    "field_total": 0,
+    "record_correct": 0,
+    "record_total": 0,
+    "missing_ids": [],
+    "top_level_field_accuracy": {},
+    "field_mismatch_counts": {},
+    "weakest_fields": [],
+    "mismatch_examples": []
+  },
+  "candidate_metrics": {
+    "task_score": 0.0,
+    "schema_validity": 0.0,
+    "field_accuracy": 0.0,
+    "exact_record_accuracy": 0.0,
+    "field_correct": 0,
+    "field_total": 0,
+    "record_correct": 0,
+    "record_total": 0,
+    "missing_ids": [],
+    "top_level_field_accuracy": {},
+    "field_mismatch_counts": {},
+    "weakest_fields": [],
+    "mismatch_examples": []
+  },
+  "candidate_outputs": [
+    {
+      "plant_actions": [
+        {
+          "plant": "monstera",
+          "actions": [
+            "Pause additional watering until the top soil dries and reassess watering frequency.",
+            "Have drainage holes checked for blockage or poor runoff.",
+            "Check whether the plant is root-bound and review repotting history before changing care further.",
+            "Use tonight's available help to relocate the plant if light exposure is contributing to stress.",
+            "Use tomorrow's drainage-hole check to confirm excess water can escape."
+          ]
+        },
+        {
+          "plant": "basil",
+          "actions": [
+            "Move or shade the basil from harsh afternoon sun, especially at midday.",
+            "Confirm the pot drains freely before watering again and avoid keeping soil constantly soggy.",
+            "Use tonight's available help to relocate the plant if light exposure is contributing to stress.",
+            "Use tomorrow's drainage-hole check to confirm excess water can escape."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "actions": [
+            "Do not rush to water; continue monitoring and water only when the mix is fully dry."
+          ]
+        }
+      ],
+      "plant_risks": [
+        {
+          "plant": "monstera",
+          "risks": [
+            "Possible overwatering stress affecting lower leaves.",
+            "Possible drainage or root-zone problems if water is not escaping properly.",
+            "Root-bound or old potting mix may be contributing if care issues persist."
+          ]
+        },
+        {
+          "plant": "basil",
+          "risks": [
+            "Heat or light stress around midday.",
+            "Roots may be stressed by staying too wet despite wilting symptoms.",
+            "Harsh west-window sun may be intensifying wilting."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "risks": [
+            "No urgent dehydration signs are described right now."
+          ]
+        }
+      ],
+      "missing_information": [
+        {
+          "plant": "monstera",
+          "missing": [
+            "Last repotting date or whether the monstera is root-bound.",
+            "Whether the pot has drainage holes and how wet the soil currently is below the surface."
+          ]
+        },
+        {
+          "plant": "basil",
+          "missing": [
+            "Whether the basil pot has drainage holes and how quickly excess water drains.",
+            "Whether the basil wilts only during peak sun or stays wilted later in the day."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "missing": [
+            "Potting mix dryness and light conditions for the snake plant."
+          ]
+        }
+      ],
+      "evidence_cues": [
+        {
+          "plant": "monstera",
+          "cues": [
+            "Notes: The monstera has yellow lower leaves after being watered three times this week. I do not know when the monstera was last repotted."
+          ]
+        },
+        {
+          "plant": "basil",
+          "cues": [
+            "The basil on the kitchen sill is wilting by noon even though the soil is damp."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "cues": [
+            "The snake plant has not been watered for five weeks but looks firm."
+          ]
+        },
+        {
+          "plant": "general",
+          "cues": [
+            "The basil on the kitchen sill is wilting by noon even though the soil is damp.",
+            "The west window gets harsh afternoon sun.",
+            "Mia can move plants tonight, and Leo can check drainage holes tomorrow."
+          ]
+        }
+      ],
+      "care_priority": "high",
+      "id": "prompt"
+    }
+  ],
+  "reason": "experimental ad-hoc contract passed without gold metrics; score fields remain 0.0000 because no target answers were supplied",
+  "rejection_reasons": [],
+  "weakest_fields": [],
+  "field_mismatch_counts": {},
+  "visible_mismatch_examples": [],
+  "artifact_validation": {
+    "passed": true,
+    "failed_checks": [],
+    "output": {
+      "plant_actions": [
+        {
+          "plant": "monstera",
+          "actions": [
+            "Pause additional watering until the top soil dries and reassess watering frequency.",
+            "Have drainage holes checked for blockage or poor runoff.",
+            "Check whether the plant is root-bound and review repotting history before changing care further.",
+            "Use tonight's available help to relocate the plant if light exposure is contributing to stress.",
+            "Use tomorrow's drainage-hole check to confirm excess water can escape."
+          ]
+        },
+        {
+          "plant": "basil",
+          "actions": [
+            "Move or shade the basil from harsh afternoon sun, especially at midday.",
+            "Confirm the pot drains freely before watering again and avoid keeping soil constantly soggy.",
+            "Use tonight's available help to relocate the plant if light exposure is contributing to stress.",
+            "Use tomorrow's drainage-hole check to confirm excess water can escape."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "actions": [
+            "Do not rush to water; continue monitoring and water only when the mix is fully dry."
+          ]
+        }
+      ],
+      "plant_risks": [
+        {
+          "plant": "monstera",
+          "risks": [
+            "Possible overwatering stress affecting lower leaves.",
+            "Possible drainage or root-zone problems if water is not escaping properly.",
+            "Root-bound or old potting mix may be contributing if care issues persist."
+          ]
+        },
+        {
+          "plant": "basil",
+          "risks": [
+            "Heat or light stress around midday.",
+            "Roots may be stressed by staying too wet despite wilting symptoms.",
+            "Harsh west-window sun may be intensifying wilting."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "risks": [
+            "No urgent dehydration signs are described right now."
+          ]
+        }
+      ],
+      "missing_information": [
+        {
+          "plant": "monstera",
+          "missing": [
+            "Last repotting date or whether the monstera is root-bound.",
+            "Whether the pot has drainage holes and how wet the soil currently is below the surface."
+          ]
+        },
+        {
+          "plant": "basil",
+          "missing": [
+            "Whether the basil pot has drainage holes and how quickly excess water drains.",
+            "Whether the basil wilts only during peak sun or stays wilted later in the day."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "missing": [
+            "Potting mix dryness and light conditions for the snake plant."
+          ]
+        }
+      ],
+      "evidence_cues": [
+        {
+          "plant": "monstera",
+          "cues": [
+            "Notes: The monstera has yellow lower leaves after being watered three times this week. I do not know when the monstera was last repotted."
+          ]
+        },
+        {
+          "plant": "basil",
+          "cues": [
+            "The basil on the kitchen sill is wilting by noon even though the soil is damp."
+          ]
+        },
+        {
+          "plant": "snake plant",
+          "cues": [
+            "The snake plant has not been watered for five weeks but looks firm."
+          ]
+        },
+        {
+          "plant": "general",
+          "cues": [
+            "The basil on the kitchen sill is wilting by noon even though the soil is damp.",
+            "The west window gets harsh afternoon sun.",
+            "Mia can move plants tonight, and Leo can check drainage holes tomorrow."
+          ]
+        }
+      ],
+      "care_priority": "high",
+      "id": "prompt"
+    },
+    "artifact_run_dir": "./runs/evidence_ad_hoc_plant_care/20260510T125305657759Z/artifact_validation/candidate_01_id_0"
+  }
+}

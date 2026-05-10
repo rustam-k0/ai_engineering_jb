@@ -1,0 +1,30 @@
+{
+  "before": {
+    "architecture": "minimal_stem",
+    "capabilities": []
+  },
+  "mutations": [
+    {
+      "op": "add_capability",
+      "target": "run",
+      "why": "closes the task gap"
+    },
+    {
+      "op": "add_capability",
+      "target": "contract_validator",
+      "why": "enforces schema and key presence"
+    },
+    {
+      "op": "change_architecture",
+      "target": "evidence-weighted synthesis pipeline",
+      "why": "supports source ranking and field-specific synthesis"
+    }
+  ],
+  "after": {
+    "architecture": "evidence-weighted synthesis pipeline",
+    "capabilities": [
+      "run",
+      "contract_validator"
+    ]
+  }
+}
