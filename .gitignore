@@ -40,3 +40,7 @@ build/
 letter.md
 TASK_SPEC.md
 mentor/
+
+# Local state and experiment output
+.stem/
+results/

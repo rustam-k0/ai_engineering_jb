@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stem-agent"
+version = "0.2.0"
+description = "A single agent with persistent instructions and executable tools"
+requires-python = ">=3.11"
+dependencies = ["openai>=2,<3"]
+
+[project.scripts]
+stem-agent = "stem_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["stem_agent*", "evaluation*"]

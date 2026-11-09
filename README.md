@@ -1,60 +1,93 @@
-# 🧬 JetBrains AI Engineering Intern Submission
+# Stem Agent
 
-This repository contains my submission for the JetBrains AI Engineering Intern tasks. The primary focus is **Task #1: Stem Agent Architecture**—a self-evolving agent system designed to adapt to diverse domains through runtime specialization.
+Один агент пытается решить задачу, приобретает недостающие инструменты и приёмы, сохраняет изменения и использует их снова. Подходит для небольших текстовых репозиториев и исследования документов. Предметная логика находится в сценариях evaluation; ядро не знает названий областей.
 
-## 📁 Repository Structure
+## Запуск и полный пример
 
-*   **`task1_stem_agent/`**: A fully functional "Stem Agent" prototype. It starts without domain-specific logic and evolves into a specialized specialist through a design-sandbox-validate loop.
-*   **`task2_autonomy_report/`**: A detailed analytical report exploring the future of agentic autonomy, multi-agent systems, and the engineering challenges of self-evolving architectures.
+Python 3.11+, Docker и одна внешняя Python-зависимость — `openai` для модели и списка доступных моделей. Остальное — стандартная библиотека.
 
----
-
-## 🚀 Task #1: Quick Start
-
-To see the agent in action with the pre-validated specialists:
-
-### 1. Environment Setup
 ```bash
-cd task1_stem_agent
-make setup
-# or: python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+docker pull python:3.12-slim
+python -m stem_agent doctor
+export OPENAI_API_KEY='your-key'
+python -m stem_agent models
+export STEM_MODEL='model-id-from-the-list'
+
+mkdir -p /tmp/stem-notes
+printf 'alpha\nbeta\n' > /tmp/stem-notes/notes.txt
+python -m stem_agent run \
+  --workspace /tmp/stem-notes --output results/notes-first \
+  --state .stem/notes.json --tokens 60000 --steps 24 \
+  --goal 'Read notes.txt. Acquire a reusable tool that reports line and word counts. Use it on the file, write counts.json, and finish.'
+
+printf 'one two three\n' > /tmp/stem-notes/notes.txt
+python -m stem_agent run \
+  --workspace /tmp/stem-notes --output results/notes-transfer \
+  --state .stem/notes.json --frozen --tokens 60000 \
+  --goal 'Use the saved counting capability on notes.txt and write counts.json.'
 ```
 
-### 2. Configuration
-Copy the template and add your `OPENAI_API_KEY`:
+Это инструкция для запуска, **не результат уже проведённого эксперимента**. Возможный путь: `read_file` → `evolve` → `tool:count` → `write_file` → `finish`. Порядок выбирает модель. Второй запуск использует сохранённую специализацию без права менять её.
+
+Модели по умолчанию нет: перед запуском CLI проверяет выбранную модель через API аккаунта. Ошибки совместимости Responses/JSON возвращаются явно. `.env` автоматически не загружается; ключи экспортируются в окружение и в контейнер не передаются.
+
+Output содержит `trace.jsonl`, итоговый JSON и изменённые файлы в `workspace/`. Исходная папка не меняется. Для нового запуска нужен новый output. Trace сохраняет решения, наблюдения, ошибки, версии специализации и токены. Статус `completed` — заявление агента; успех определяет evaluator. Лимиты возвращают `step_limit`, `evolution_limit` или `token_limit`.
+
+## Эволюция и неизменяемое ядро
+
+Специализация: инструкции/стратегия, короткие знания и до шести исполняемых tools. Инструмент содержит описание аргументов, Python-функцию `run(args)` и `smoke_args`. `evolve` проверяет синтаксис и запускает каждый инструмент в отдельном контейнере на копии среды. После успешных smoke-проверок версия атомарно сохраняется и сразу доступна тому же агенту. Это проверка исполнимости, не полезности.
+
+Неудачный кандидат не устанавливается. Ошибка установленного инструмента откатывает специализацию; файлы неудачного вызова не применяются. Есть явный `rollback`. В замороженном режиме ошибки возвращаются агенту без изменения версии. Инструкции можно менять отдельно, но новый prompt сам по себе не доказывает приобретение способности.
+
+Runtime, базовые действия, ограничения, журнал и финальные проверки недоступны для изменения. Модель видит только переданные файлы, текущую специализацию, действия и последние десять наблюдений; полный trace хранится отдельно. Нет предписанного предметного workflow.
+
+| Файл | Назначение |
+|---|---|
+| `stem_agent/runtime.py` | Цикл действий, ограничения, JSONL |
+| `stem_agent/specialization.py` | Версии, установка, сохранение и откат |
+| `stem_agent/sandbox.py` | Исполнение Python только в Docker |
+| `stem_agent/workspace.py` | Пути и ограниченные текстовые снимки |
+| `stem_agent/documents.py` | Чтение и поиск внешней документации |
+| `stem_agent/model.py` | Один SDK, выбор модели, учёт токенов |
+| `stem_agent/cli.py` | `run`, `evaluate`, `models`, `doctor` |
+| `evaluation/scenarios.py` | Задачи, данные и отдельные эталоны |
+| `evaluation/evaluate.py` | Независимые проверки и сравнение |
+| `tests/test_agent.py` | Offline- и контейнерные проверки |
+
+Для внешних документов добавьте `--doc https://docs.python.org/3/library/pathlib.html`, при необходимости несколько раз. `read_url` читает только одобренные HTTPS URL; `search_docs` ищет строки по словам в этом каталоге. Это поиск по каталогу документации, не всему интернету. Закрытые IP, query-параметры, redirects и большие ответы блокируются. Отсутствие доступа возвращается явно. Тексты считаются недоверенными данными.
+
+## Независимая оценка
+
+Шесть многошаговых задач, по одной тренировочной и две финальные на класс:
+
+- Исправление кода: среднее по iterable с пропусками; новые задачи — безопасные пути и объединение интервалов.
+- Исследование: политика и поправка; новые задачи — расчёт цены, исключения и актуальные условия по нескольким документам с точными цитатами.
+
+Только при тренировке доступен `training_check`. Вся тренировка заканчивается до финальных запусков. Затем специализация замораживается, сохраняется её hash. На одинаковых финальных задачах сравниваются пустой stem, обученный агент и универсальный агент с общей инструкцией и базовыми tools. У всех одна модель, одинаковые лимиты и полноценный доступ к Python/файлам; нулевой baseline не задан искусственно. Универсальный baseline намеренно близок к stem и не представляет все внешние агентные системы.
+
+Для итоговой оценки кода запускаются независимые тесты в новом контейнере; для документов проверяются значения, необходимые источники, строки цитат и неизменность оригиналов. Эталоны не передаются агенту. Финальные проверки выполняются после всех запусков и никогда не возвращаются модели.
+
 ```bash
-cp .env.example .env
-# Edit .env to add your keys
+python -m stem_agent evaluate --output results/eval-01 \
+  --tokens 60000 --budget 840000 --steps 24 --evolutions 3
 ```
 
-### 3. Verification & Execution
-Run the fast offline test suite:
+14 запусков: два тренировочных и 12 финальных. Общий бюджет должен покрывать их независимые лимиты, чтобы обучение не лишало поздние baseline-запуски ресурсов. Перед API-запросом резервируется консервативная оценка входа плюс максимальный выход, включая reasoning. После ответа учитывается usage; при ошибке резерв не возвращается. Автоповторов SDK нет. Это токены, не долларовый лимит.
+
+`report.json` содержит результаты задач, статусы, токены обучения отдельно от финальных, hash и ссылки на строки traces с изменениями, применением tools, переносом и ошибками. Незавершённые задачи считаются неудачами. Если эволюция не произошла или baseline лучше/дешевле, отчёт это сохраняет. Четыре финальные задачи и один прогон на условие не дают статистического доказательства.
+
+## Проверки, результаты и границы
+
 ```bash
-make test
+python -m unittest discover -s tests -v
+python -m compileall -q stem_agent evaluation tests
 ```
 
-Run a specialized benchmark (requires API key):
-```bash
-make run-deep-research
-# or
-make run-security
-```
+В текущей сессии прошли 17 offline-тестов и компиляция. Они используют явно обозначенные test doubles для модели/контейнера и проверяют ошибки, лимиты, сохранение/откат, запрет доступа к эталонам и документальный evaluator. Это не измерение способностей модели. Три контейнерных integration-теста пропущены: доступ к Docker daemon запрещён. `OPENAI_API_KEY` отсутствует, реальные LLM-эксперименты и проверка доступных моделей не проводились. Улучшение на новых задачах пока не подтверждено; старые метрики и специалисты удалены.
 
----
+Python выполняется только в disposable-контейнере: без mounts и сети, read-only root, непривилегированный UID, без capabilities, с лимитами CPU, RAM, процессов, файлов, вывода и времени. На хост возвращается проверенный текстовый снимок — максимум 100 файлов / 256 KB. Скрытые пути и symlinks запрещены. Передавайте только разрешённые данные без секретов. При недоступном Docker выполнение останавливается; Python-subprocess на хосте не служит изоляцией.
 
-## 🧠 Key Documents
-
-For a deep dive into the engineering process and architectural decisions, please review these documents in order:
-
-1.  **[Engineering Journal](task1_stem_agent/WRITEUP_JOURNAL.md)**: The "behind the scenes" narrative of the design path, failures, and bio-inspired architectural choices.
-2.  **[Stem Agent README](task1_stem_agent/README.md)**: Technical documentation, mental model, and detailed run instructions.
-3.  **[Evidence Directory](task1_stem_agent/evidence/)**: Curated summaries of successful specialization runs for Deep Research, Security Review, and Ad-hoc tasks.
-
----
-
-## 🛠️ Tech Stack
-*   **Engine**: Python 3.11+
-*   **Orchestration**: LangGraph (Finite State Machine)
-*   **Runtime**: Custom Sandboxed Python Execution
-*   **Models**: OpenAI GPT series (Optimized for GPT-4o / gpt-4-turbo)
-*   **Search**: Tavily (Optional)
+Контейнеры разделяют ядро Docker host; image/daemon доверенные. Для production нужны закреплённый digest образа и более сильная изоляция. Prompt injection не считается решённой проблемой. Хранилище рассчитано на один процесс. Короткая тренировка может сохранить бесполезную стратегию или не вызвать эволюцию; гарантии улучшения нет.
