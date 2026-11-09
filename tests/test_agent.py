@@ -267,8 +267,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(report['final']), 12)
         self.assertEqual(report['training_tokens'], 2)
         self.assertTrue(all(not r['check']['passed'] for r in report['final']))
-        # No independent code, expected claim values, evaluator path or test output
-        # is supplied to any final model call.
+        # Keep private tests, expected values, evaluator paths, and results hidden.
         for state in states[2:]:
             self.assertEqual(state['observations'], [])
             self.assertNotIn('expected', state)

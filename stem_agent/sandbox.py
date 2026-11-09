@@ -5,8 +5,7 @@ import uuid
 
 from .workspace import validate
 
-# Read by Python inside the container. Payloads and files travel over stdin/stdout;
-# no host paths, environment, evaluator, specialization store or credentials are mounted.
+# Container script; exchange payloads over stdin/stdout without host mounts.
 RUNNER = r'''
 import contextlib, io, json, os, pathlib, traceback
 p = json.load(__import__('sys').stdin)
@@ -73,8 +72,7 @@ class DockerSandbox:
             '--tmpfs', '/tmp:rw,nosuid,nodev,noexec,size=8m,mode=1777',
             '--workdir=/work', '-i', self.image, 'python', '-I', '-B', '-c', RUNNER,
         ]
-        # A file-backed output avoids unbounded host RAM use from hostile stdout.
-        # The cap is checked while polling and the container is killed on overflow.
+        # Capture output on disk; kill the container if polling detects overflow.
         import tempfile
         import time
         with tempfile.TemporaryFile() as inp, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:

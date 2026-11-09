@@ -15,8 +15,7 @@ def score(scenario, files, sandbox):
     if scenario.domain == 'repair':
         if 'app.py' not in files:
             return {'passed': False, 'reason': 'Missing app.py'}
-        # Never execute the agent's public tests for final scoring. Copy only app.py;
-        # the independent test program is introduced AFTER the agent has stopped.
+        # Score only app.py with private tests added after the agent stops.
         code = ("def run(args):\n    import runpy\n    app = runpy.run_path('app.py')\n" +
                 ''.join('    ' + line + '\n' for line in scenario.checks.splitlines()) +
                 "    return 'independent tests passed'\n")
@@ -72,7 +71,7 @@ def experiment(model, sandbox, output, limits, token_budget):
     if token_budget < runs * limits.tokens:
         raise ValueError(f'Authorize at least {runs * limits.tokens} tokens or reduce --tokens; '
                          'each comparison run needs its full independent allowance')
-    # Availability is checked before spending on training or looking at final scores.
+    # Check availability before training or scoring.
     model.check()
     sandbox.check()
     output.mkdir(parents=True)
@@ -81,8 +80,7 @@ def experiment(model, sandbox, output, limits, token_budget):
               'design': 'one training + two final tasks per class; one run per condition; no statistical claim',
               'training': [], 'final': [], 'frozen': {}}
     frozen = {}
-    # Finish ALL training before ANY final assessment. One separate specialization
-    # per class; each starts empty. No manually seeded domain instructions/tools.
+    # Train each class from an empty specialization before any final runs.
     for domain in sorted({item.domain for item in SCENARIOS}):
         store = Store(output / (domain + '-specialization.json'))
         for scenario in [s for s in SCENARIOS if s.domain == domain and s.split == 'train']:
@@ -97,8 +95,7 @@ def experiment(model, sandbox, output, limits, token_budget):
                                        'check': feedback})
         frozen[domain] = store.current
         report['frozen'][domain] = {'sha256': digest(store.current), 'tools': sorted(store.current['tools'])}
-    # Every final run gets a fresh workspace, same model, same limits, no evolve
-    # action and no check callback. Score only after every condition has finished.
+    # Match final-run conditions; disable evolution and feedback. Score all runs last.
     pending = []
     conditions = ('stem', 'evolved', 'generic')
     generic = {'instructions': 'Act as a general-purpose assistant. Inspect available evidence, '

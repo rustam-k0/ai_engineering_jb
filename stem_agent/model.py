@@ -37,8 +37,7 @@ class Model:
             raise ValueError('Configured model not available for this API account')
 
     def decide(self, messages, budget, max_output):
-        # UTF-8 bytes overestimate normal tokenization; include framing allowance.
-        # Reserve the full output cap, including reasoning tokens, before API I/O.
+        # Reserve UTF-8 input bytes, framing, and the full output cap before requests.
         prompt_bound = len(json.dumps(messages, ensure_ascii=False).encode()) + 1024
         reservation = prompt_bound + max_output
         budget.reserve(reservation)

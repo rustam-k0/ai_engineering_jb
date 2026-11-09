@@ -1,10 +1,10 @@
 # Stem Agent
 
-Один агент пытается решить задачу, приобретает недостающие инструменты и приёмы, сохраняет изменения и использует их снова. Подходит для небольших текстовых репозиториев и исследования документов. Предметная логика находится в сценариях evaluation; ядро не знает названий областей.
+A single agent solves tasks, acquires reusable tools and strategies, and saves them for later runs. Designed for small text repositories and document research. Domain-specific tasks live in `evaluation/`; the runtime stays generic.
 
-## Запуск и полный пример
+## Quick start
 
-Python 3.11+, Docker и одна внешняя Python-зависимость — `openai` для модели и списка доступных моделей. Остальное — стандартная библиотека.
+Requires Python 3.11+, Docker, and the `openai` SDK. All other dependencies are from the standard library.
 
 ```bash
 python3 -m venv .venv
@@ -30,64 +30,64 @@ python -m stem_agent run \
   --goal 'Use the saved counting capability on notes.txt and write counts.json.'
 ```
 
-Это инструкция для запуска, **не результат уже проведённого эксперимента**. Возможный путь: `read_file` → `evolve` → `tool:count` → `write_file` → `finish`. Порядок выбирает модель. Второй запуск использует сохранённую специализацию без права менять её.
+This is a usage example, not a completed experiment. The model chooses its actions; the second run reuses the saved specialization without changing it.
 
-Модели по умолчанию нет: перед запуском CLI проверяет выбранную модель через API аккаунта. Ошибки совместимости Responses/JSON возвращаются явно. `.env` автоматически не загружается; ключи экспортируются в окружение и в контейнер не передаются.
+There is no default model. The CLI validates the selected model through your account API and reports Responses/JSON compatibility errors. Export credentials in your shell: `.env` is not loaded, and credentials are not passed to containers.
 
-Output содержит `trace.jsonl`, итоговый JSON и изменённые файлы в `workspace/`. Исходная папка не меняется. Для нового запуска нужен новый output. Trace сохраняет решения, наблюдения, ошибки, версии специализации и токены. Статус `completed` — заявление агента; успех определяет evaluator. Лимиты возвращают `step_limit`, `evolution_limit` или `token_limit`.
+Each run needs a new output directory. It contains `trace.jsonl`, the final JSON, and changed files under `workspace/`; the source directory stays intact. Traces record actions, observations, errors, specialization versions, and tokens. `completed` is the agent's claim; the evaluator decides success. Limits return `step_limit`, `evolution_limit`, or `token_limit`.
 
-## Эволюция и неизменяемое ядро
+## Specialization
 
-Специализация: инструкции/стратегия, короткие знания и до шести исполняемых tools. Инструмент содержит описание аргументов, Python-функцию `run(args)` и `smoke_args`. `evolve` проверяет синтаксис и запускает каждый инструмент в отдельном контейнере на копии среды. После успешных smoke-проверок версия атомарно сохраняется и сразу доступна тому же агенту. Это проверка исполнимости, не полезности.
+A specialization holds instructions, short notes, and up to six Python tools. Each tool defines arguments, `run(args)`, and `smoke_args`. `evolve` checks syntax and smoke-tests tools in separate containers on workspace copies, then atomically saves the version. Smoke tests check execution, not usefulness.
 
-Неудачный кандидат не устанавливается. Ошибка установленного инструмента откатывает специализацию; файлы неудачного вызова не применяются. Есть явный `rollback`. В замороженном режиме ошибки возвращаются агенту без изменения версии. Инструкции можно менять отдельно, но новый prompt сам по себе не доказывает приобретение способности.
+Rejected proposals leave the current version intact. Installed-tool failures roll back the specialization and discard failed-call file changes. Explicit `rollback` is available. Frozen runs report errors without changing versions. Prompt changes alone do not prove a new capability.
 
-Runtime, базовые действия, ограничения, журнал и финальные проверки недоступны для изменения. Модель видит только переданные файлы, текущую специализацию, действия и последние десять наблюдений; полный trace хранится отдельно. Нет предписанного предметного workflow.
+The runtime, base actions, limits, logs, and final checks cannot be modified. The model sees supplied files, its specialization, available actions, and the last ten observations; the full trace stays on disk.
 
-| Файл | Назначение |
+| File | Purpose |
 |---|---|
-| `stem_agent/runtime.py` | Цикл действий, ограничения, JSONL |
-| `stem_agent/specialization.py` | Версии, установка, сохранение и откат |
-| `stem_agent/sandbox.py` | Исполнение Python только в Docker |
-| `stem_agent/workspace.py` | Пути и ограниченные текстовые снимки |
-| `stem_agent/documents.py` | Чтение и поиск внешней документации |
-| `stem_agent/model.py` | Один SDK, выбор модели, учёт токенов |
+| `stem_agent/runtime.py` | Action loop, limits, traces |
+| `stem_agent/specialization.py` | Versions, persistence, rollback |
+| `stem_agent/sandbox.py` | Docker-only Python execution |
+| `stem_agent/workspace.py` | Paths and bounded text snapshots |
+| `stem_agent/documents.py` | External document reading and search |
+| `stem_agent/model.py` | Model selection and token accounting |
 | `stem_agent/cli.py` | `run`, `evaluate`, `models`, `doctor` |
-| `evaluation/scenarios.py` | Задачи, данные и отдельные эталоны |
-| `evaluation/evaluate.py` | Независимые проверки и сравнение |
-| `tests/test_agent.py` | Offline- и контейнерные проверки |
+| `evaluation/scenarios.py` | Tasks, fixtures, private references |
+| `evaluation/evaluate.py` | Independent scoring and comparisons |
+| `tests/test_agent.py` | Offline and container tests |
 
-Для внешних документов добавьте `--doc https://docs.python.org/3/library/pathlib.html`, при необходимости несколько раз. `read_url` читает только одобренные HTTPS URL; `search_docs` ищет строки по словам в этом каталоге. Это поиск по каталогу документации, не всему интернету. Закрытые IP, query-параметры, redirects и большие ответы блокируются. Отсутствие доступа возвращается явно. Тексты считаются недоверенными данными.
+Add approved documents with repeatable `--doc https://docs.python.org/3/library/pathlib.html` flags. `read_url` reads approved HTTPS URLs; `search_docs` searches that catalog, not the web. Private IPs, query strings, redirects, and large responses are blocked. Access failures are explicit, and document text is treated as untrusted data.
 
-## Независимая оценка
+## Evaluation
 
-Шесть многошаговых задач, по одной тренировочной и две финальные на класс:
+Six multi-step tasks cover two classes, each with one training task and two unseen final tasks:
 
-- Исправление кода: среднее по iterable с пропусками; новые задачи — безопасные пути и объединение интервалов.
-- Исследование: политика и поправка; новые задачи — расчёт цены, исключения и актуальные условия по нескольким документам с точными цитатами.
+- Code: iterable averages with missing values, then safe paths and interval merging.
+- Research: a policy and amendment, then pricing, exceptions, and current terms across documents with exact quotes.
 
-Только при тренировке доступен `training_check`. Вся тренировка заканчивается до финальных запусков. Затем специализация замораживается, сохраняется её hash. На одинаковых финальных задачах сравниваются пустой stem, обученный агент и универсальный агент с общей инструкцией и базовыми tools. У всех одна модель, одинаковые лимиты и полноценный доступ к Python/файлам; нулевой baseline не задан искусственно. Универсальный baseline намеренно близок к stem и не представляет все внешние агентные системы.
+Only training exposes `training_check`. All training finishes before final runs; saved specializations are frozen and hashed. Final tasks compare an empty stem, a trained agent, and a general-purpose baseline with shared instructions and basic tools. All use the same model, limits, and Python/file access. The baseline is close to the stem and does not represent every external agent system.
 
-Для итоговой оценки кода запускаются независимые тесты в новом контейнере; для документов проверяются значения, необходимые источники, строки цитат и неизменность оригиналов. Эталоны не передаются агенту. Финальные проверки выполняются после всех запусков и никогда не возвращаются модели.
+Independent code tests run in fresh containers. Document checks verify values, sources, quote lines, and unchanged originals. References stay hidden, and final feedback never reaches the model.
 
 ```bash
 python -m stem_agent evaluate --output results/eval-01 \
   --tokens 60000 --budget 840000 --steps 24 --evolutions 3
 ```
 
-14 запусков: два тренировочных и 12 финальных. Общий бюджет должен покрывать их независимые лимиты, чтобы обучение не лишало поздние baseline-запуски ресурсов. Перед API-запросом резервируется консервативная оценка входа плюс максимальный выход, включая reasoning. После ответа учитывается usage; при ошибке резерв не возвращается. Автоповторов SDK нет. Это токены, не долларовый лимит.
+There are 14 runs: two training and 12 final. The total budget must cover every run's independent limit. Before each request, the ledger reserves estimated input plus maximum output, including reasoning. Reported usage settles the reservation; failed requests receive no refund. SDK retries are disabled. This is a token budget, not a dollar cap.
 
-`report.json` содержит результаты задач, статусы, токены обучения отдельно от финальных, hash и ссылки на строки traces с изменениями, применением tools, переносом и ошибками. Незавершённые задачи считаются неудачами. Если эволюция не произошла или baseline лучше/дешевле, отчёт это сохраняет. Четыре финальные задачи и один прогон на условие не дают статистического доказательства.
+`report.json` records outcomes, statuses, separate training/final token costs, hashes, and trace references for evolution, tool use, transfer, and errors. Incomplete tasks count as failures. No evolution or a stronger/cheaper baseline remains visible in the report. Four final tasks with one run per condition cannot establish statistical significance.
 
-## Проверки, результаты и границы
+## Tests and limitations
 
 ```bash
 python -m unittest discover -s tests -v
 python -m compileall -q stem_agent evaluation tests
 ```
 
-В текущей сессии прошли 17 offline-тестов и компиляция. Они используют явно обозначенные test doubles для модели/контейнера и проверяют ошибки, лимиты, сохранение/откат, запрет доступа к эталонам и документальный evaluator. Это не измерение способностей модели. Три контейнерных integration-теста пропущены: доступ к Docker daemon запрещён. `OPENAI_API_KEY` отсутствует, реальные LLM-эксперименты и проверка доступных моделей не проводились. Улучшение на новых задачах пока не подтверждено; старые метрики и специалисты удалены.
+Offline tests use explicit model/container doubles to check errors, limits, persistence, rollback, hidden references, and document scoring. They do not measure model performance. Live model experiments have not established improvement on unseen tasks.
 
-Python выполняется только в disposable-контейнере: без mounts и сети, read-only root, непривилегированный UID, без capabilities, с лимитами CPU, RAM, процессов, файлов, вывода и времени. На хост возвращается проверенный текстовый снимок — максимум 100 файлов / 256 KB. Скрытые пути и symlinks запрещены. Передавайте только разрешённые данные без секретов. При недоступном Docker выполнение останавливается; Python-subprocess на хосте не служит изоляцией.
+Python runs only in disposable Docker containers: no mounts or network, a read-only root, an unprivileged UID, no capabilities, and CPU, memory, process, file, output, and time limits. Only validated text snapshots return to the host, capped at 100 files / 256 KB. Hidden paths and symlinks are blocked. Supply authorized data without secrets. Execution stops if Docker is unavailable.
 
-Контейнеры разделяют ядро Docker host; image/daemon доверенные. Для production нужны закреплённый digest образа и более сильная изоляция. Prompt injection не считается решённой проблемой. Хранилище рассчитано на один процесс. Короткая тренировка может сохранить бесполезную стратегию или не вызвать эволюцию; гарантии улучшения нет.
+Containers share the Docker host kernel and trust its image and daemon. Production use needs a pinned image digest and stronger isolation. Prompt injection remains unresolved. State storage supports one process. Short training may save an ineffective strategy or produce no evolution; improvement is not guaranteed.

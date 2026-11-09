@@ -164,8 +164,7 @@ def run(model, sandbox, files, goal, journal, *, store=None, specialization=None
             record = {'action': action, 'args': args, 'result': value}
         except Exception as exc:
             record = {'action': action, 'error': str(exc)[:4000]}
-            # A failing installed tool invalidates the active bundle. Failed proposals
-            # were never installed; the previous version is already intact.
+            # Roll back failed installed tools; rejected proposals leave state intact.
             if (isinstance(action, str) and action.startswith('tool:')
                     and action[5:] in bundle['tools'] and store is not None and store.active > 0):
                 bundle = store.rollback()
